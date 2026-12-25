@@ -4,31 +4,45 @@ on:
   pull_request:
   push:
 
+# Read-only token for every job; no job needs more.
+permissions:
+  contents: read
+
+# A newer push supersedes a running check of the same branch or pull request; on main every
+# commit keeps its own run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # `vp install` runs `prepare` (`vp config`); CI needs no Git hooks.
+  VP_GIT_HOOKS: "0"
+
+# Every action is pinned to the commit of its release (Renovate updates the pins).
+# setup-vp installs Vite+, Node from .node-version and pnpm from `packageManager`, restores the
+# dependency cache and installs with the lockfile as it is.
 jobs:
   check:
     name: Check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v5
-
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v3
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build files
-        run: pnpm run build
-
-      - name: Lint files
-        run: pnpm run lint
-
-      - name: Test files
-        run: pnpm run test:cov
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            - args: ['--frozen-lockfile']
+      - name: Format, lint and types
+        run: vp check
+      - name: Catalog versions
+        run: pnpm check:catalog
+      - name: Vite+ toolchain versions
+        run: pnpm check:vite-plus
+      - name: Build
+        run: vp pack
+      - name: Tests with coverage
+        run: vp test run --coverage

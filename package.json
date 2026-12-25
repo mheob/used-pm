@@ -4,14 +4,19 @@
 	"description": "Detects what package manager executes the process",
 	"keywords": [
 		"npm",
-		"yarn",
+		"package-manager",
 		"pnpm",
-		"package-manager"
+		"yarn"
 	],
-	"repository": "mheob/used-pm",
-	"funding": "https://github.com/sponsors/mheob",
 	"license": "MIT",
 	"author": "Alexander Böhm <tools@boehm.work>",
+	"repository": "mheob/used-pm",
+	"funding": "https://github.com/sponsors/mheob",
+	"files": [
+		"./dist/"
+	],
+	"type": "module",
+	"types": "./dist/index.d.cts",
 	"exports": {
 		".": {
 			"import": {
@@ -24,57 +29,33 @@
 			}
 		}
 	},
-	"types": "./dist/index.d.cts",
-	"files": [
-		"./dist/"
-	],
-	"scripts": {
-		"benchmark": "node ./utils/perf.cjs",
-		"build": "rimraf ./dist/* && concurrently \"pnpm build:cjs\" \"pnpm build:esm\"",
-		"build:cjs": "tsc -b ./tsconfig.cjs.json",
-		"build:esm": "tsc -b ./tsconfig.esm.json",
-		"format": "prettier --write \"**/*.{cjs,js,mjs,ts,json,md,mdx,yml}\"",
-		"lint": "eslint . --fix",
-		"prepare": "husky",
-		"test": "vitest",
-		"test:cov": "vitest run --coverage"
-	},
-	"lint-staged": {
-		"*.{cjs,js,mjs,ts}": "eslint --fix",
-		"!(pnpm-)*.{cjs,js,mjs,ts,json,md,mdx,yaml,yml}": "pnpm exec prettier --write",
-		"package.json": "npx sort-package-json"
-	},
-	"config": {
-		"commitizen": {
-			"path": "node_modules/cz-git"
-		}
-	},
-	"devDependencies": {
-		"@commitlint/cli": "^19.8.0",
-		"@commitlint/config-conventional": "^19.8.0",
-		"@mheob/commitlint-config": "^1.2.1",
-		"@mheob/eslint-config": "^8.2.0",
-		"@mheob/prettier-config": "^3.3.3",
-		"@types/node": "^22.13.10",
-		"@vitest/coverage-v8": "^3.0.8",
-		"commitizen": "^4.3.1",
-		"concurrently": "^9.1.2",
-		"cz-git": "^1.11.1",
-		"eslint": "^9.22.0",
-		"husky": "^9.1.7",
-		"lint-staged": "^15.4.3",
-		"prettier": "^3.5.3",
-		"rimraf": "^6.0.1",
-		"typescript": "^5.8.2",
-		"vitest": "^3.0.8"
-	},
-	"packageManager": "pnpm@10.6.2",
 	"publishConfig": {
 		"access": "public"
 	},
-	"pnpm": {
-		"onlyBuiltDependencies": [
-			"esbuild"
-		]
-	}
+	"scripts": {
+		"benchmark": "node ./utils/perf.ts",
+		"build": "vp pack",
+		"check": "vp check",
+		"check:catalog": "node scripts/check-catalog.ts",
+		"check:vite-plus": "node scripts/check-vite-plus-versions.ts",
+		"commit": "czg",
+		"prepare": "vp config",
+		"test": "vp test",
+		"test:cov": "vp test run --coverage"
+	},
+	"devDependencies": {
+		"@commitlint/cli": "catalog:",
+		"@mheob/commitlint-config": "catalog:",
+		"@mheob/oxfmt-config": "catalog:",
+		"@mheob/oxlint-config": "catalog:",
+		"@types/node": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"czg": "catalog:",
+		"eslint-plugin-regexp": "catalog:",
+		"oxfmt": "catalog:",
+		"oxlint": "catalog:",
+		"typescript": "catalog:",
+		"vite-plus": "catalog:"
+	},
+	"packageManager": "pnpm@12.30.1"
 }
