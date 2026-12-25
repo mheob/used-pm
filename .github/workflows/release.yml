@@ -4,9 +4,12 @@ on:
   release:
     types: [created]
 
-# Read-only token; publishing to npm uses NPM_TOKEN.
 permissions:
   contents: read
+  # npm trusted publishing: `npm publish` exchanges the job's OIDC token for a short-lived publish
+  # token of this package (configured on npmjs.com for this repository and `release.yml`) and
+  # attaches a provenance attestation.
+  id-token: write
 
 env:
   # `vp install` runs `prepare` (`vp config`); CI needs no Git hooks.
@@ -22,15 +25,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # No `registry-url`: its .npmrc would send a placeholder token instead of using trusted
+      # publishing.
       - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
           node-version-file: .node-version
-          registry-url: "https://registry.npmjs.org"
           run-install: |
             - args: ['--frozen-lockfile']
       - name: Build the project
         run: vp pack
       - name: Release binary
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -34,4 +34,4 @@ A change is done when `vp check` reports 0 errors and 0 warnings, `vp test run` 
 ## Conventions
 
 - Commit messages follow Conventional Commits (`@mheob/commitlint-config`).
-- Creating a GitHub release publishes to npm (`.github/workflows/release.yml`, secret `NPM_TOKEN`).
+- Creating a GitHub release publishes to npm through trusted publishing (OIDC, `id-token: write`, configured on npmjs.com for `release.yml`), without an npm token. The workflow's file name must stay `release.yml`.
