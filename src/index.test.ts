@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vite-plus/test';
 
-import getCurrentPackageManager from './index.mjs';
+import getCurrentPackageManager from './index.js';
 
-const userAgents = [
+interface UserAgent {
+	agent: string;
+	name: string;
+	version: string;
+}
+
+const userAgents: readonly UserAgent[] = [
 	{
 		agent: 'npm/9.6.7 node/v18.16.0 darwin arm64 workspaces/false',
 		name: 'npm',
@@ -18,7 +24,7 @@ const userAgents = [
 		name: 'pnpm',
 		version: '8.5.1',
 	},
-	// TODO: add test for bun
+	// Bun has no test yet:
 	// {
 	// 	agent: '...',
 	// 	name: 'bun',
@@ -26,21 +32,24 @@ const userAgents = [
 	// },
 ];
 
-describe('getCurrentPackageManager', () => {
-	it.each(userAgents)('returns correct package manager', ({ agent, name, version }) => {
-		process.env.npm_config_user_agent = agent;
+describe(getCurrentPackageManager, () => {
+	it.each(userAgents)(
+		'returns correct package manager',
+		({ agent, name, version }: Readonly<UserAgent>) => {
+			process.env.npm_config_user_agent = agent;
 
-		const result = getCurrentPackageManager();
+			const result = getCurrentPackageManager();
 
-		expect(result).toEqual({ name, version });
-	});
+			expect(result).toStrictEqual({ name, version });
+		},
+	);
 
 	it('returns the name and an empty version', () => {
 		process.env.npm_config_user_agent = 'whatever';
 
 		const result = getCurrentPackageManager();
 
-		expect(result).toEqual({ name: 'whatever', version: '' });
+		expect(result).toStrictEqual({ name: 'whatever', version: '' });
 	});
 
 	it('returns undefined if package manager is not found', () => {

@@ -1,0 +1,40 @@
+catalogMode: strict
+
+catalog:
+  "@commitlint/cli": ^21.3.0
+  "@mheob/commitlint-config": ^3.0.1
+  "@mheob/oxfmt-config": ^1.3.3
+  "@mheob/oxlint-config": ^4.1.5
+  "@types/node": ^26.6.12
+  # Pinned to the Vitest that vite-plus bundles (see `vitest` below); the coverage provider must match it.
+  "@vitest/coverage-v8": 5.1.2
+  czg: ^1.14.1
+  eslint-plugin-regexp: ^3.3.3
+  # oxfmt and oxlint follow the versions that ship with vite-plus.
+  oxfmt: 0.84.0
+  oxlint: 1.99.0
+  typescript: ^7.1.2
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
+  # Pinned to the Vitest that vite-plus bundles (`vp toolchain vitest`).
+  vitest: 5.1.2
+
+overrides:
+  vite@*: "catalog:"
+  vitest@*: "catalog:"
+
+# Supply-chain protection, all supported by pnpm 12:
+# A dependency's install script runs only when `allowBuilds` lists it; any other fails the install.
+strictDepBuilds: true
+
+# Transitive dependencies come from the registry only, never from Git or tarball URLs.
+blockExoticSubdeps: true
+
+# Refuses a version that is published with less trust than an earlier one (e.g. without provenance).
+trustPolicy: no-downgrade
+
+# Installs only versions that are at least a day (1440 minutes) old, so a compromised release is
+# usually unpublished before it arrives here. The exceptions are pinned on purpose.
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@mheob/*"

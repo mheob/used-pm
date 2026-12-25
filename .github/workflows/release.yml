@@ -4,37 +4,35 @@ on:
   release:
     types: [created]
 
+permissions:
+  contents: read
+  # npm trusted publishing: `npm publish` exchanges the job's OIDC token for a short-lived publish
+  # token of this package (configured on npmjs.com for this repository and `release.yml`) and
+  # attaches a provenance attestation.
+  id-token: write
+
+env:
+  # `vp install` runs `prepare` (`vp config`); CI needs no Git hooks.
+  VP_GIT_HOOKS: "0"
+
+# Every action is pinned to the commit of its release (Renovate updates the pins).
 jobs:
   release:
     name: release
-
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
-
-      - name: Setup PNPM
-        uses: pnpm/action-setup@v3
+          persist-credentials: false
+      # No `registry-url`: its .npmrc would send a placeholder token instead of using trusted
+      # publishing.
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
-          version: latest
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Install Dependencies
-        run: pnpm install --frozen-lockfile
-
+          node-version-file: .node-version
+          run-install: |
+            - args: ['--frozen-lockfile']
       - name: Build the project
-        run: pnpm build
-
+        run: vp pack
       - name: Release binary
         run: npm publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
