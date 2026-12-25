@@ -55,7 +55,6 @@
 		"@mheob/commitlint-config": "^1.2.1",
 		"@mheob/eslint-config": "^8.2.0",
 		"@mheob/prettier-config": "^3.3.3",
-		"@mheob/tsconfig": "^2.2.1",
 		"@types/node": "^22.13.10",
 		"@vitest/coverage-v8": "^3.0.8",
 		"commitizen": "^4.3.1",
